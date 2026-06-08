@@ -1,0 +1,853 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --byb-bg: #0a0a0f;
+    --byb-surface: #12121a;
+    --byb-surface2: #1a1a26;
+    --byb-border: rgba(255,255,255,0.08);
+    --byb-border2: rgba(255,255,255,0.14);
+    --byb-text: #f0f0f8;
+    --byb-muted: rgba(240,240,248,0.45);
+    --byb-accent: #7c6af7;
+    --byb-accent2: #4ecca3;
+    --byb-amber: #f0a830;
+    --byb-red: #e85555;
+    --byb-green: #4ecca3;
+    --font-main: 'Syne', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  .demo-root {
+    font-family: var(--font-main);
+    background: var(--byb-bg);
+    color: var(--byb-text);
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .screen { display: none; width: 100%; animation: fadeIn 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 0.5px solid var(--byb-border);
+    background: var(--byb-bg);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: var(--byb-text); }
+  .logo span { color: var(--byb-accent); }
+
+  .profile-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--byb-surface); border: 0.5px solid var(--byb-border2);
+    border-radius: 20px; padding: 6px 12px 6px 8px; font-size: 13px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .profile-pill:hover { border-color: var(--byb-accent); }
+  .profile-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--byb-green); }
+
+  .switcher {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .switcher-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-family: var(--font-main);
+    border: 0.5px solid var(--byb-border2); background: transparent; color: var(--byb-muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .switcher-btn.active { background: var(--byb-accent); color: white; border-color: var(--byb-accent); }
+  .switcher-btn:hover:not(.active) { border-color: var(--byb-accent); color: var(--byb-text); }
+
+  .nav-tabs {
+    display: flex; gap: 2px; padding: 12px 24px 0;
+    border-bottom: 0.5px solid var(--byb-border);
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 8px 16px; font-size: 13px; font-family: var(--font-main);
+    border: none; background: transparent; color: var(--byb-muted);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap; border-radius: 4px 4px 0 0;
+  }
+  .nav-tab.active { color: var(--byb-accent); border-bottom-color: var(--byb-accent); }
+  .nav-tab:hover:not(.active) { color: var(--byb-text); background: var(--byb-surface); }
+
+  .content { padding: 24px; }
+
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px;
+    color: var(--byb-muted); text-transform: uppercase; margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--byb-surface); border: 0.5px solid var(--byb-border);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 12px;
+  }
+  .card-sm { padding: 12px 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .metric-big { font-size: 28px; font-weight: 700; font-family: var(--font-mono); letter-spacing: -1px; }
+  .metric-label { font-size: 12px; color: var(--byb-muted); margin-bottom: 4px; }
+  .metric-change { font-size: 12px; margin-top: 4px; font-family: var(--font-mono); }
+  .up { color: var(--byb-green); }
+  .down { color: var(--byb-red); }
+  .warn { color: var(--byb-amber); }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+  }
+  .badge-red { background: rgba(232,85,85,0.15); color: var(--byb-red); border: 0.5px solid rgba(232,85,85,0.3); }
+  .badge-amber { background: rgba(240,168,48,0.15); color: var(--byb-amber); border: 0.5px solid rgba(240,168,48,0.3); }
+  .badge-green { background: rgba(78,204,163,0.15); color: var(--byb-green); border: 0.5px solid rgba(78,204,163,0.3); }
+  .badge-purple { background: rgba(124,106,247,0.15); color: var(--byb-accent); border: 0.5px solid rgba(124,106,247,0.3); }
+
+  .alert-card {
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    border-left: 3px solid; position: relative; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .alert-card:hover { background: var(--byb-surface2); }
+  .alert-red { background: rgba(232,85,85,0.07); border-color: var(--byb-red); }
+  .alert-amber { background: rgba(240,168,48,0.07); border-color: var(--byb-amber); }
+  .alert-green { background: rgba(78,204,163,0.07); border-color: var(--byb-green); }
+  .alert-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .alert-body { font-size: 13px; color: var(--byb-muted); line-height: 1.5; }
+  .alert-time { font-size: 11px; color: var(--byb-muted); margin-top: 6px; font-family: var(--font-mono); }
+
+  .progress-bar { height: 4px; background: var(--byb-surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 12px; border: 0.5px solid var(--byb-border2);
+    color: var(--byb-muted); background: var(--byb-surface);
+  }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .source-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 0.5px solid var(--byb-border);
+    font-size: 13px;
+  }
+  .source-row:last-child { border-bottom: none; }
+  .source-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; margin-right: 10px; flex-shrink: 0;
+  }
+
+  .wa-screen {
+    background: #0b141a; border-radius: 12px; overflow: hidden;
+    font-family: -apple-system, sans-serif; max-width: 340px; margin: 0 auto;
+  }
+  .wa-header {
+    background: #1f2c34; padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--byb-accent); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .wa-name { font-size: 14px; font-weight: 500; color: #e9edef; }
+  .wa-status { font-size: 12px; color: #8696a0; }
+  .wa-body { padding: 12px; min-height: 180px; }
+  .wa-msg {
+    max-width: 80%; padding: 7px 10px; border-radius: 8px;
+    font-size: 13px; margin-bottom: 8px; line-height: 1.4; color: #e9edef;
+  }
+  .wa-incoming { background: #1f2c34; border-radius: 0 8px 8px 8px; }
+  .wa-outgoing { background: #005c4b; border-radius: 8px 8px 0 8px; margin-left: auto; }
+  .wa-time { font-size: 10px; color: #8696a0; margin-top: 3px; text-align: right; }
+  .wa-doc {
+    background: #1f2c34; border-radius: 8px; padding: 10px;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    max-width: 80%;
+  }
+  .wa-doc-icon { font-size: 20px; }
+  .wa-doc-name { font-size: 12px; color: #e9edef; }
+  .wa-doc-size { font-size: 11px; color: #8696a0; }
+
+  .excel-sheet {
+    border-radius: 10px; overflow: hidden; border: 0.5px solid var(--byb-border);
+    font-family: var(--font-mono); font-size: 12px;
+  }
+  .excel-header {
+    background: #1d6e3e; color: white; padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-main); font-size: 13px; font-weight: 500;
+  }
+  .excel-tabs {
+    display: flex; background: #155531; padding: 0 8px;
+  }
+  .excel-tab {
+    padding: 5px 12px; font-size: 11px; cursor: pointer;
+    border-radius: 4px 4px 0 0; color: rgba(255,255,255,0.6);
+  }
+  .excel-tab.active { background: var(--byb-surface); color: var(--byb-text); }
+  .excel-table { width: 100%; border-collapse: collapse; }
+  .excel-table th {
+    background: var(--byb-surface2); color: var(--byb-muted); font-size: 11px;
+    padding: 6px 10px; text-align: left; border: 0.5px solid var(--byb-border);
+    font-weight: 400;
+  }
+  .excel-table td {
+    padding: 5px 10px; border: 0.5px solid var(--byb-border);
+    font-size: 12px; color: var(--byb-text);
+  }
+  .excel-table td.num { text-align: right; font-family: var(--font-mono); }
+  .excel-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .excel-table tr.bold td { font-weight: 500; color: var(--byb-accent2); }
+  .cell-linked { color: var(--byb-accent); cursor: pointer; text-decoration: none; }
+  .cell-linked:hover { text-decoration: underline; }
+
+  .portfolio-row {
+    display: flex; align-items: center; padding: 12px 0;
+    border-bottom: 0.5px solid var(--byb-border); gap: 12px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .portfolio-row:hover { padding-left: 6px; }
+  .portfolio-row:last-child { border-bottom: none; }
+  .portfolio-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .portfolio-meta { font-size: 12px; color: var(--byb-muted); margin-top: 2px; }
+  .traffic-light { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .tl-green { background: var(--byb-green); box-shadow: 0 0 6px rgba(78,204,163,0.5); }
+  .tl-amber { background: var(--byb-amber); box-shadow: 0 0 6px rgba(240,168,48,0.5); }
+  .tl-red { background: var(--byb-red); box-shadow: 0 0 6px rgba(232,85,85,0.5); }
+
+  .task-card {
+    background: var(--byb-surface); border: 0.5px solid var(--byb-border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 14px;
+  }
+  .task-card:hover { border-color: var(--byb-accent); background: var(--byb-surface2); }
+  .task-icon { font-size: 22px; flex-shrink: 0; }
+  .task-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .task-desc { font-size: 12px; color: var(--byb-muted); }
+  .task-time { font-size: 11px; color: var(--byb-accent); font-family: var(--font-mono); margin-left: auto; flex-shrink: 0; }
+
+  .mini-bar { display: flex; align-items: flex-end; gap: 4px; height: 60px; }
+  .bar-col { flex: 1; border-radius: 3px 3px 0 0; transition: height 0.5s ease; }
+
+  .confidence-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 12px;
+    background: rgba(124,106,247,0.1); color: var(--byb-accent);
+    border: 0.5px solid rgba(124,106,247,0.3);
+  }
+  .conf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--byb-accent); }
+
+  .animate-in { animation: slideIn 0.4s ease forwards; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .byb-intro {
+    text-align: center; padding: 48px 24px 36px;
+  }
+  .intro-logo { font-size: 48px; font-weight: 700; letter-spacing: -2px; margin-bottom: 8px; }
+  .intro-logo span { color: var(--byb-accent); }
+  .intro-sub { font-size: 16px; color: var(--byb-muted); max-width: 440px; margin: 0 auto 32px; line-height: 1.6; }
+  .intro-choose { font-size: 13px; color: var(--byb-muted); margin-bottom: 16px; }
+  .company-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; max-width: 640px; margin: 0 auto 32px; }
+  .company-card {
+    background: var(--byb-surface); border: 0.5px solid var(--byb-border);
+    border-radius: 12px; padding: 20px 16px; cursor: pointer; transition: all 0.25s; text-align: left;
+  }
+  .company-card:hover { border-color: var(--byb-accent); transform: translateY(-2px); }
+  .company-card.selected { border-color: var(--byb-accent); background: rgba(124,106,247,0.08); }
+  .cc-emoji { font-size: 28px; margin-bottom: 10px; }
+  .cc-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .cc-sector { font-size: 12px; color: var(--byb-muted); margin-bottom: 6px; }
+  .cc-size { font-size: 12px; color: var(--byb-accent); font-family: var(--font-mono); }
+
+  .start-btn {
+    background: var(--byb-accent); color: white;
+    border: none; border-radius: 8px; padding: 14px 36px;
+    font-size: 15px; font-family: var(--font-main); font-weight: 600;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .start-btn:hover { background: #6b5ae0; transform: translateY(-1px); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .timeline {
+    position: relative; padding-left: 20px;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--byb-border2);
+  }
+  .tl-item { position: relative; padding-bottom: 16px; }
+  .tl-dot {
+    position: absolute; left: -17px; top: 4px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--byb-accent); border: 2px solid var(--byb-bg);
+  }
+  .tl-dot.done { background: var(--byb-green); }
+  .tl-label { font-size: 13px; color: var(--byb-muted); margin-bottom: 2px; }
+  .tl-value { font-size: 14px; font-weight: 500; }
+
+  .dscr-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--byb-border); }
+  .dscr-row:last-child { border-bottom: none; }
+  .dscr-label { font-size: 13px; color: var(--byb-muted); flex: 1; }
+  .dscr-val { font-size: 14px; font-weight: 600; font-family: var(--font-mono); }
+</style>
+
+<div class="demo-root">
+
+<div id="screen-intro" class="screen active">
+  <div class="byb-intro">
+    <div class="intro-logo">B<span>Y</span>B</div>
+    <p class="intro-sub">The financial brain for private companies. Watch it work — end to end — in under 4 minutes.</p>
+    <p class="intro-choose">Choose a company to follow through the demo</p>
+    <div class="company-cards">
+      <div class="company-card" onclick="selectCompany('manufacturer')" id="cc-manufacturer">
+        <div class="cc-emoji">🏭</div>
+        <div class="cc-name">Mehta Textiles</div>
+        <div class="cc-sector">Textile Manufacturing · Surat</div>
+        <div class="cc-size">₹18 crore turnover · Tally</div>
+      </div>
+      <div class="company-card" onclick="selectCompany('pharma')" id="cc-pharma">
+        <div class="cc-emoji">💊</div>
+        <div class="cc-name">Rajiv Pharma Dist.</div>
+        <div class="cc-sector">Pharma Distribution · Pune</div>
+        <div class="cc-size">₹6 crore turnover · GST + bank</div>
+      </div>
+      <div class="company-card" onclick="selectCompany('architect')" id="cc-architect">
+        <div class="cc-emoji">✏️</div>
+        <div class="cc-name">Priya Nair Design</div>
+        <div class="cc-sector">Architecture · Bangalore</div>
+        <div class="cc-size">₹55 lakh · no software</div>
+      </div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startDemo()" disabled>Watch the brain work →</button>
+  </div>
+</div>
+
+<div id="screen-main" class="screen">
+  <div class="top-bar">
+    <div class="logo">B<span>Y</span>B</div>
+    <div class="switcher">
+      <button class="switcher-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="switcher-btn" onclick="switchTab('alerts')">Alerts <span id="alert-count" style="background:var(--byb-red);color:white;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:2px;">3</span></button>
+      <button class="switcher-btn" onclick="switchTab('data')">Data sources</button>
+      <button class="switcher-btn" onclick="switchTab('excel')">Master file</button>
+      <button class="switcher-btn" onclick="switchTab('tasks')">Tasks</button>
+      <button class="switcher-btn" onclick="switchTab('ca')">CA view</button>
+    </div>
+    <div class="profile-pill">
+      <div class="profile-dot"></div>
+      <span id="company-name-pill">Mehta Textiles</span>
+    </div>
+  </div>
+
+  <div id="tab-dashboard" class="tab-content" style="display:block;">
+    <div class="content">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+        <div>
+          <div style="font-size:22px; font-weight:700;" id="dash-company-name">Mehta Textiles</div>
+          <div style="font-size:13px; color:var(--byb-muted); margin-top:3px;" id="dash-company-meta">Textile Manufacturing · Surat · GST: 24AABCM1234P1Z5</div>
+        </div>
+        <div class="confidence-pill"><div class="conf-dot"></div> <span id="conf-text">High confidence · 18 months data</span></div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="card card-sm">
+          <div class="metric-label">Annual turnover</div>
+          <div class="metric-big" id="m-turnover">₹18.4Cr</div>
+          <div class="metric-change up" id="m-turnover-chg">↑ 11.2% vs last year</div>
+        </div>
+        <div class="card card-sm">
+          <div class="metric-label">Net margin</div>
+          <div class="metric-big" id="m-margin">7.3%</div>
+          <div class="metric-change warn" id="m-margin-chg">↓ compressing (was 8.9%)</div>
+        </div>
+        <div class="card card-sm">
+          <div class="metric-label">Cash runway</div>
+          <div class="metric-big" id="m-cash">41 days</div>
+          <div class="metric-change down" id="m-cash-chg">⚠ watch this closely</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="section-label">Revenue — last 12 months</div>
+          <div class="mini-bar" id="rev-chart"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:6px;">
+            <span style="font-size:11px; color:var(--byb-muted);" id="rev-from">Apr '24</span>
+            <span style="font-size:11px; color:var(--byb-muted);" id="rev-to">Mar '25</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label">Working capital health</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot done"></div>
+              <div class="tl-label">Debtor days</div>
+              <div class="tl-value" id="wc-debtors">62 days <span style="font-size:12px;color:var(--byb-amber);">(sector avg: 60)</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-label">Creditor days</div>
+              <div class="tl-value" id="wc-creditors">28 days <span style="font-size:12px;color:var(--byb-green);">(sector avg: 30)</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot done"></div>
+              <div class="tl-label">CC utilisation</div>
+              <div class="tl-value" id="wc-cc">78% of ₹1.2Cr limit</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(232,85,85,0.3); background:rgba(232,85,85,0.04);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <span style="font-size:18px;">🔴</span>
+          <div style="font-size:14px; font-weight:600; color:var(--byb-red);" id="top-alert-title">Cash crunch predicted in 34 days</div>
+          <div class="badge badge-red" style="margin-left:auto;">High priority</div>
+        </div>
+        <div style="font-size:13px; color:var(--byb-muted); line-height:1.6;" id="top-alert-body">Receivables are running 26 days slower than your 6-month average. At current collection pace, working capital shortfall of approximately ₹28 lakh by mid-May. CC limit at 78%. Your CA, Sharma & Associates, has been notified.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-alerts" class="tab-content" style="display:none;">
+    <div class="nav-tabs" id="alerts-subtabs">
+      <button class="nav-tab active" onclick="showAlertType('all')">All alerts</button>
+      <button class="nav-tab" onclick="showAlertType('compliance')">Compliance</button>
+      <button class="nav-tab" onclick="showAlertType('pattern')">Pattern alerts</button>
+    </div>
+    <div class="content" id="alerts-list"></div>
+  </div>
+
+  <div id="tab-data" class="tab-content" style="display:none;">
+    <div class="content">
+      <div class="section-label">Connected data sources</div>
+      <div class="card" id="data-sources-card"></div>
+      <div class="section-label" style="margin-top:20px;">Recent ingestion — WhatsApp</div>
+      <div class="wa-screen">
+        <div class="wa-header">
+          <div class="wa-avatar">B</div>
+          <div>
+            <div class="wa-name">BYB Documents</div>
+            <div class="wa-status">+91 98765 00000</div>
+          </div>
+        </div>
+        <div class="wa-body" id="wa-chat"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-excel" class="tab-content" style="display:none;">
+    <div class="content">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div>
+          <div style="font-size:16px; font-weight:600;" id="excel-title">Mehta Textiles — Master Financial File</div>
+          <div style="font-size:12px; color:var(--byb-muted); margin-top:2px;">Auto-updated · Last: today 09:42 AM · Every value linked to source document</div>
+        </div>
+        <button style="margin-left:auto; padding:8px 16px; border-radius:8px; border:0.5px solid var(--byb-border2); background:transparent; color:var(--byb-accent); font-family:var(--font-main); font-size:13px; cursor:pointer;">⬇ Download .xlsx</button>
+      </div>
+      <div class="excel-sheet" id="excel-sheet"></div>
+      <div class="card" style="margin-top:12px; background:rgba(124,106,247,0.06); border-color:rgba(124,106,247,0.2);">
+        <div style="font-size:13px; color:var(--byb-muted); line-height:1.6;">
+          <span style="color:var(--byb-accent);">How this works:</span> Every number in this file is generated from your uploaded documents and connected sources. Hover any cell marked <span style="color:var(--byb-accent); font-family:var(--font-mono);">◈</span> to see the exact source document it came from. A new year sheet is created automatically in April. Nothing is entered manually.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-tasks" class="tab-content" style="display:none;">
+    <div class="content">
+      <div class="section-label">What do you need done?</div>
+      <div id="tasks-list"></div>
+      <div id="task-output" style="display:none; margin-top:20px;">
+        <div class="section-label">Loan file — generated in 47 seconds</div>
+        <div class="card" style="border-color:rgba(78,204,163,0.3);">
+          <div style="font-size:15px; font-weight:600; margin-bottom:12px;" id="task-output-title">Working Capital Loan — ₹35 lakh</div>
+          <div class="grid-2" style="gap:10px; margin-bottom:14px;">
+            <div style="background:var(--byb-surface2); border-radius:8px; padding:12px;">
+              <div class="metric-label">DSCR Year 1</div>
+              <div style="font-size:22px; font-weight:700; color:var(--byb-green); font-family:var(--font-mono);" id="dscr-y1">1.62x</div>
+            </div>
+            <div style="background:var(--byb-surface2); border-radius:8px; padding:12px;">
+              <div class="metric-label">Nayak WC eligibility</div>
+              <div style="font-size:22px; font-weight:700; color:var(--byb-accent); font-family:var(--font-mono);" id="nayak-wc">₹36.8L</div>
+            </div>
+          </div>
+          <div id="dscr-table"></div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button style="flex:1; padding:10px; border-radius:8px; background:var(--byb-accent); border:none; color:white; font-family:var(--font-main); font-size:13px; cursor:pointer; font-weight:500;">⬇ Download PDF (bank-ready)</button>
+            <button style="flex:1; padding:10px; border-radius:8px; background:transparent; border:0.5px solid var(--byb-border2); color:var(--byb-text); font-family:var(--font-main); font-size:13px; cursor:pointer;">⬇ Download Excel</button>
+          </div>
+          <div style="font-size:11px; color:var(--byb-muted); margin-top:10px;">CA Sharma has been notified for review and attestation.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-ca" class="tab-content" style="display:none;">
+    <div class="content">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+        <div>
+          <div style="font-size:18px; font-weight:700;">Sharma & Associates</div>
+          <div style="font-size:13px; color:var(--byb-muted); margin-top:2px;">Portfolio overview · 6 active clients</div>
+        </div>
+        <div class="badge badge-red">2 clients need attention</div>
+      </div>
+      <div class="section-label">Client portfolio — live health</div>
+      <div class="card" id="ca-portfolio"></div>
+      <div class="card" style="margin-top:12px; background:rgba(232,85,85,0.05); border-color:rgba(232,85,85,0.2);">
+        <div style="font-size:13px; font-weight:500; margin-bottom:8px; color:var(--byb-red);">🔔 Alert requiring your attention</div>
+        <div style="font-size:13px; color:var(--byb-muted); line-height:1.6;">Mehta Textiles — receivables slowdown detected. Cash crunch risk in 34 days. BYB has modelled a ₹35L WC top-up. Loan file is ready for your review. <span style="color:var(--byb-accent); cursor:pointer;">Review and attest →</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const companies = {
+  manufacturer: {
+    name: 'Mehta Textiles', sector: 'Textile Manufacturing · Surat',
+    gst: '24AABCM1234P1Z5', turnover: '₹18.4Cr', margin: '7.3%', cash: '41 days',
+    conf: 'High confidence · 18 months data',
+    marginChg: '↓ compressing (was 8.9%)', cashChg: '⚠ watch this closely', turnoverChg: '↑ 11.2% vs last year',
+    debtors: '62 days', creditors: '28 days', cc: '78% of ₹1.2Cr limit',
+    alert: { title: 'Cash crunch predicted in 34 days', body: 'Receivables are running 26 days slower than your 6-month average. At current collection pace, working capital shortfall of approximately ₹28 lakh by mid-May. CC limit at 78%. Your CA, Sharma & Associates, has been notified.' },
+    revData: [52, 58, 61, 55, 70, 82, 90, 88, 95, 102, 98, 110],
+    sources: [
+      { icon: '🧾', name: 'Tally ERP', detail: 'Connected via background service', status: 'live', freq: 'Live sync' },
+      { icon: '📊', name: 'GST Returns', detail: 'GSTR-1, GSTR-3B uploaded monthly', status: 'live', freq: '12 months' },
+      { icon: '🏦', name: 'HDFC Bank', detail: 'Bank statement Excel upload', status: 'live', freq: 'Monthly' },
+      { icon: '📋', name: 'ITR FY2324', detail: 'XML uploaded from IT portal', status: 'done', freq: 'Annual' },
+    ],
+    waMessages: [
+      { type: 'incoming', text: 'Hi BYB, sending March bank statement', time: '09:38 AM' },
+      { type: 'doc', name: 'HDFC_Mar25_Statement.pdf', size: '234 KB', time: '09:38 AM' },
+      { type: 'outgoing', text: '✓ Received. Parsing now...', time: '09:38 AM' },
+      { type: 'outgoing', text: '✓ Done. March data added to your master file. Turnover: ₹1.64Cr. 47 transactions processed.', time: '09:39 AM' },
+    ],
+    excelData: [
+      ['Apr 24', '1.32', '0.91', '0.41', '7.8%'],
+      ['May 24', '1.45', '1.01', '0.44', '8.1%'],
+      ['Jun 24', '1.38', '0.97', '0.41', '7.6%'],
+      ['Jul 24', '1.51', '1.04', '0.47', '8.3%'],
+      ['Aug 24', '1.49', '1.06', '0.43', '7.4%'],
+      ['Sep 24', '1.62', '1.14', '0.48', '7.9%'],
+      ['Oct 24', '1.71', '1.22', '0.49', '7.3%'],
+      ['Nov 24', '1.68', '1.21', '0.47', '7.2%'],
+      ['Dec 24', '1.55', '1.12', '0.43', '7.0%'],
+      ['Jan 25', '1.74', '1.26', '0.48', '6.9%'],
+      ['Feb 25', '1.61', '1.18', '0.43', '7.0%'],
+      ['Mar 25', '1.64', '1.21', '0.43', '7.1%'],
+    ],
+    taskTitle: 'Working Capital Loan — ₹35 lakh', dscrY1: '1.62x', nayak: '₹36.8L',
+    dscrRows: [{ y: 'Year 1', npat: '1.34Cr', dep: '18L', int: '4.2L', dscr: '1.62x', ok: true }, { y: 'Year 2', npat: '1.49Cr', dep: '18L', int: '4.2L', dscr: '1.81x', ok: true }, { y: 'Year 3', npat: '1.65Cr', dep: '18L', int: '4.2L', dscr: '2.02x', ok: true }],
+    alerts: [
+      { sev: 'red', title: 'Cash crunch predicted — 34 days', body: 'Receivables running 26 days above 6-month average. Projected shortfall ₹28L by mid-May. WC top-up modelled.', time: 'Today, 09:42 AM', type: 'pattern' },
+      { sev: 'amber', title: 'Raw material costs +14% over 4 months', body: 'Yarn and dye costs creeping. Margin compressed from 8.9% to 7.3%. Nobody has formally flagged this yet.', time: 'Yesterday, 11:15 PM', type: 'pattern' },
+      { sev: 'green', title: 'GST filing due in 9 days', body: 'GSTR-3B for March 2025 due April 20. Estimated tax payable: ₹2.14L based on current invoice data.', time: '3 days ago', type: 'compliance' },
+    ]
+  },
+  pharma: {
+    name: 'Rajiv Pharma Distributors', sector: 'Pharma Distribution · Pune',
+    gst: '27AABCR5678P1Z2', turnover: '₹6.2Cr', margin: '5.1%', cash: '28 days',
+    conf: 'Moderate confidence · 8 months data',
+    marginChg: '→ stable', cashChg: '↓ below 30-day comfort', turnoverChg: '↑ 8.4% vs last year',
+    debtors: '47 days', creditors: '29 days', cc: '54% of ₹40L limit',
+    alert: { title: 'Hospital contract — working capital check', body: 'Sunrise Hospital approached for ₹50L/month supply contract. Supporting this requires ~₹18L additional working capital. Current headroom: ₹11L. CC limit expansion to ₹65L recommended. Analysis ready.' },
+    revData: [38, 42, 45, 47, 44, 51, 53, 58, 60, 55, 57, 62],
+    sources: [
+      { icon: '📊', name: 'GST Returns', detail: 'GSTR-1 uploaded, 8 months', status: 'live', freq: '8 months' },
+      { icon: '🏦', name: 'ICICI Bank', detail: 'Statement Excel upload', status: 'live', freq: 'Monthly' },
+      { icon: '📋', name: 'ITR FY2324', detail: 'PDF uploaded', status: 'partial', freq: 'Annual' },
+      { icon: '💬', name: 'WhatsApp', detail: '+91 98765 00000', status: 'live', freq: 'On demand' },
+    ],
+    waMessages: [
+      { type: 'incoming', text: 'sending feb gst', time: '2:11 PM' },
+      { type: 'doc', name: 'GSTR1_Feb25_27AABCR.json', size: '89 KB', time: '2:11 PM' },
+      { type: 'outgoing', text: '✓ Feb GST processed. 143 invoices. Taxable turnover: ₹52.4L. Added to master file.', time: '2:12 PM' },
+      { type: 'incoming', text: 'any gst due soon?', time: '2:13 PM' },
+      { type: 'outgoing', text: 'GSTR-3B due April 20 — estimated ₹71,200 payable. Based on Feb invoice data.', time: '2:13 PM' },
+    ],
+    excelData: [
+      ['Aug 24', '0.44', '0.37', '0.07', '5.2%'],
+      ['Sep 24', '0.48', '0.40', '0.08', '5.4%'],
+      ['Oct 24', '0.51', '0.43', '0.08', '5.1%'],
+      ['Nov 24', '0.53', '0.45', '0.08', '5.0%'],
+      ['Dec 24', '0.55', '0.46', '0.09', '5.2%'],
+      ['Jan 25', '0.57', '0.48', '0.09', '5.1%'],
+      ['Feb 25', '0.52', '0.44', '0.08', '5.0%'],
+      ['Mar 25', '0.62', '0.52', '0.10', '5.3%'],
+    ],
+    taskTitle: 'Term Loan — Equipment ₹25 lakh', dscrY1: '1.44x', nayak: '₹12.4L',
+    dscrRows: [{ y: 'Year 1', npat: '31.6L', dep: '3.2L', int: '3.3L', dscr: '1.44x', ok: true }, { y: 'Year 2', npat: '34.1L', dep: '3.2L', int: '2.5L', dscr: '1.58x', ok: true }, { y: 'Year 3', npat: '36.8L', dep: '3.2L', int: '1.6L', dscr: '1.74x', ok: true }],
+    alerts: [
+      { sev: 'amber', title: 'Hospital contract: working capital gap', body: '₹50L/month contract needs ₹18L WC. Current headroom ₹11L. CC expansion modelled. File ready.', time: 'Today, 11:20 AM', type: 'pattern' },
+      { sev: 'green', title: 'GST filing due in 9 days', body: 'GSTR-3B for March 2025. Estimated payable: ₹71,200. Confidence: high (8 months data).', time: '3 days ago', type: 'compliance' },
+      { sev: 'amber', title: 'ITR only partially read — PDF fallback', body: '2 figures extracted via PDF text fallback. Consider uploading XML version for higher accuracy.', time: '1 week ago', type: 'pattern' },
+    ]
+  },
+  architect: {
+    name: 'Priya Nair Design Studio', sector: 'Architecture & Design · Bangalore',
+    gst: '29AACPN8821Q1Z8', turnover: '₹54.8L', margin: '18.2%', cash: '22 days',
+    conf: 'Moderate confidence · GST + bank only',
+    marginChg: '↑ healthy for sole proprietor', cashChg: '↓ 2 invoices overdue 40+ days', turnoverChg: '↑ 14% vs last year',
+    debtors: '67 days', creditors: '0 days', cc: 'No CC facility',
+    alert: { title: '2 invoices overdue — ₹3.8 lakh unpaid 40+ days', body: 'Horizon Builders (₹2.4L) and Aditya Constructions (₹1.4L) are 40+ days past due. Your effective collection period has reached 67 days, not the 30 days on your invoices. Annual opportunity cost of late collection: ~₹3.8L.' },
+    revData: [32, 28, 45, 50, 42, 38, 55, 60, 48, 52, 58, 62],
+    sources: [
+      { icon: '📊', name: 'GST Returns', detail: 'GSTR-1 uploaded, 12 months', status: 'live', freq: '12 months' },
+      { icon: '🏦', name: 'SBI Bank', detail: 'Statement PDF upload via WhatsApp', status: 'live', freq: 'Monthly' },
+      { icon: '💬', name: 'WhatsApp', detail: '+91 98765 00000 · Primary input', status: 'live', freq: 'On demand' },
+    ],
+    waMessages: [
+      { type: 'incoming', text: 'hi sending march bank statement', time: '10:05 AM' },
+      { type: 'doc', name: 'SBI_March2025.pdf', size: '156 KB', time: '10:05 AM' },
+      { type: 'outgoing', text: '✓ Got it. Reading now...', time: '10:05 AM' },
+      { type: 'outgoing', text: '✓ March done. Credits: ₹4.8L. Debits: ₹3.1L. 2 incoming payments still awaited from last month.', time: '10:06 AM' },
+      { type: 'incoming', text: 'can i take the new DLF project?', time: '10:08 AM' },
+      { type: 'outgoing', text: 'DLF project: initial outlay ~₹1.8L. You have ₹2.6L available by project start based on current collections. You can take it — but chase Horizon Builders first (₹2.4L overdue 42 days).', time: '10:08 AM' },
+    ],
+    excelData: [
+      ['Apr 24', '3.8', '—', '3.8', '—'],
+      ['May 24', '2.8', '—', '2.8', '—'],
+      ['Jun 24', '5.1', '—', '5.1', '—'],
+      ['Jul 24', '5.4', '—', '5.4', '—'],
+      ['Aug 24', '4.2', '—', '4.2', '—'],
+      ['Sep 24', '3.8', '—', '3.8', '—'],
+      ['Oct 24', '5.5', '—', '5.5', '—'],
+      ['Nov 24', '6.0', '—', '6.0', '—'],
+      ['Dec 24', '4.8', '—', '4.8', '—'],
+      ['Jan 25', '5.2', '—', '5.2', '—'],
+      ['Feb 25', '5.8', '—', '5.8', '—'],
+      ['Mar 25', '4.8', '—', '4.8', '—'],
+    ],
+    taskTitle: 'Working Capital — ₹5 lakh OD', dscrY1: '2.14x', nayak: '₹10.96L',
+    dscrRows: [{ y: 'Year 1', npat: '9.97L', dep: '0L', int: '0.6L', dscr: '2.14x', ok: true }, { y: 'Year 2', npat: '11.4L', dep: '0L', int: '0.6L', dscr: '2.44x', ok: true }, { y: 'Year 3', npat: '13.0L', dep: '0L', int: '0.6L', dscr: '2.78x', ok: true }],
+    alerts: [
+      { sev: 'amber', title: '2 invoices overdue 40+ days — ₹3.8L', body: 'Horizon Builders ₹2.4L (42 days), Aditya Constructions ₹1.4L (44 days). Cash buffer now 22 days.', time: 'Today, 08:55 AM', type: 'pattern' },
+      { sev: 'green', title: 'GST filing due in 9 days', body: 'GSTR-3B for March 2025. Estimated payable: ₹6,840 based on March invoicing.', time: '3 days ago', type: 'compliance' },
+      { sev: 'amber', title: 'No CC facility — single point of risk', body: 'All working capital from collections. One large delay = cash constraint. BYB recommends establishing a ₹5L OD as buffer.', time: '1 week ago', type: 'pattern' },
+    ]
+  }
+};
+
+let selectedCompany = null;
+let currentTab = 'dashboard';
+let currentAlertFilter = 'all';
+
+function selectCompany(key) {
+  selectedCompany = key;
+  document.querySelectorAll('.company-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('cc-' + key).classList.add('selected');
+  document.getElementById('start-btn').disabled = false;
+}
+
+function startDemo() {
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  loadCompany(selectedCompany);
+}
+
+function loadCompany(key) {
+  const c = companies[key];
+  document.getElementById('company-name-pill').textContent = c.name;
+  document.getElementById('dash-company-name').textContent = c.name;
+  document.getElementById('dash-company-meta').textContent = c.sector + ' · GST: ' + c.gst;
+  document.getElementById('conf-text').textContent = c.conf;
+  document.getElementById('m-turnover').textContent = c.turnover;
+  document.getElementById('m-margin').textContent = c.margin;
+  document.getElementById('m-cash').textContent = c.cash;
+  document.getElementById('m-turnover-chg').textContent = c.turnoverChg;
+  document.getElementById('m-margin-chg').textContent = c.marginChg;
+  document.getElementById('m-cash-chg').textContent = c.cashChg;
+  document.getElementById('wc-debtors').innerHTML = c.debtors + ' <span style="font-size:12px;color:var(--byb-amber);">(sector avg: 60)</span>';
+  document.getElementById('wc-creditors').innerHTML = c.creditors + ' <span style="font-size:12px;color:var(--byb-green);">(sector avg: 30)</span>';
+  document.getElementById('wc-cc').textContent = c.cc;
+  document.getElementById('top-alert-title').textContent = c.alert.title;
+  document.getElementById('top-alert-body').textContent = c.alert.body;
+  document.getElementById('excel-title').textContent = c.name + ' — Master Financial File';
+  document.getElementById('task-output-title').textContent = c.taskTitle;
+  document.getElementById('dscr-y1').textContent = c.dscrY1;
+  document.getElementById('nayak-wc').textContent = c.nayak;
+
+  buildRevChart(c.revData);
+  buildAlerts(c.alerts);
+  buildDataSources(c.sources);
+  buildWAChat(c.waMessages);
+  buildExcel(c, key);
+  buildTasks(c, key);
+  buildCAPortfolio(key);
+  buildDSCRTable(c.dscrRows);
+}
+
+function buildRevChart(data) {
+  const el = document.getElementById('rev-chart');
+  const max = Math.max(...data);
+  el.innerHTML = data.map((v, i) => {
+    const h = Math.round((v / max) * 56);
+    const isRecent = i >= data.length - 3;
+    return `<div class="bar-col" style="height:${h}px; background:${isRecent ? 'var(--byb-accent)' : 'var(--byb-surface2)'}; min-width:0;"></div>`;
+  }).join('');
+}
+
+function buildAlerts(alerts) {
+  renderAlertList(alerts, 'all');
+  document.querySelectorAll('#alerts-subtabs .nav-tab').forEach(t => {
+    t.onclick = function() {
+      document.querySelectorAll('#alerts-subtabs .nav-tab').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+      const type = this.textContent.toLowerCase().includes('all') ? 'all' : this.textContent.toLowerCase().includes('compliance') ? 'compliance' : 'pattern';
+      renderAlertList(alerts, type);
+    };
+  });
+}
+
+function renderAlertList(alerts, filter) {
+  const el = document.getElementById('alerts-list');
+  const filtered = filter === 'all' ? alerts : alerts.filter(a => a.type === filter);
+  el.innerHTML = `<div class="section-label">${filtered.length} alert${filtered.length !== 1 ? 's' : ''}</div>` + filtered.map(a => `
+    <div class="alert-card alert-${a.sev}">
+      <div class="alert-title">${a.title}</div>
+      <div class="alert-body">${a.body}</div>
+      <div class="alert-time">${a.time}</div>
+    </div>
+  `).join('');
+}
+
+function buildDataSources(sources) {
+  const el = document.getElementById('data-sources-card');
+  el.innerHTML = sources.map(s => `
+    <div class="source-row">
+      <div style="display:flex; align-items:center;">
+        <div class="source-icon" style="background:var(--byb-surface2);">${s.icon}</div>
+        <div>
+          <div style="font-size:14px; font-weight:500;">${s.name}</div>
+          <div style="font-size:12px; color:var(--byb-muted);">${s.detail}</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:12px; color:var(--byb-muted); font-family:var(--font-mono);">${s.freq}</span>
+        <span class="badge badge-${s.status === 'live' ? 'green' : s.status === 'partial' ? 'amber' : 'purple'}">${s.status === 'live' ? '● live' : s.status === 'partial' ? '◐ partial' : '✓ done'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildWAChat(msgs) {
+  const el = document.getElementById('wa-chat');
+  el.innerHTML = msgs.map(m => {
+    if (m.type === 'doc') return `<div class="wa-doc"><div class="wa-doc-icon">📄</div><div><div class="wa-doc-name">${m.name}</div><div class="wa-doc-size">${m.size}</div></div></div>`;
+    return `<div class="wa-msg wa-${m.type}">${m.text}<div class="wa-time">${m.time}</div></div>`;
+  }).join('');
+}
+
+function buildExcel(c, key) {
+  const isArch = key === 'architect';
+  const headers = isArch ? ['Month', 'Revenue (₹L)', 'COGS', 'Gross Profit', 'Net Margin'] : ['Month', 'Revenue (₹Cr)', 'COGS', 'Gross Profit', 'Net Margin'];
+  const el = document.getElementById('excel-sheet');
+  el.innerHTML = `
+    <div class="excel-header">
+      <span style="font-size:18px;">📗</span>
+      ${c.name} · FY 2024–25
+    </div>
+    <div class="excel-tabs">
+      <div class="excel-tab active">FY 2024-25</div>
+      <div class="excel-tab">FY 2023-24</div>
+      <div class="excel-tab">Summary</div>
+    </div>
+    <div style="overflow-x:auto; background:var(--byb-surface);">
+      <table class="excel-table">
+        <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${c.excelData.map((row, i) => `
+            <tr ${i === c.excelData.length - 1 ? 'class="bold"' : ''}>
+              <td>${row[0]}</td>
+              ${row.slice(1).map(v => `<td class="num"><a class="cell-linked" title="Source: ${i < 3 ? 'GST Return uploaded' : 'Tally sync'}">${v} ◈</a></td>`).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildTasks(c, key) {
+  const tasks = [
+    { icon: '📋', title: 'Prepare loan file', desc: 'Working capital or term loan — bank-ready PDF + Excel', time: '~45 min → 47 sec' },
+    { icon: '📊', title: 'GST reconciliation', desc: 'Match books vs GST returns, identify mismatches', time: '4 hrs → 20 min' },
+    { icon: '📈', title: '3-year projection', desc: 'Full P&L projection with scenario analysis', time: '1 day → 2 hrs' },
+    { icon: '🏛️', title: 'Board MIS report', desc: 'Management information summary for board', time: '3 hrs → 15 min' },
+  ];
+  const el = document.getElementById('tasks-list');
+  el.innerHTML = tasks.map((t, i) => `
+    <div class="task-card" onclick="${i === 0 ? 'showTaskOutput()' : ''}">
+      <div class="task-icon">${t.icon}</div>
+      <div>
+        <div class="task-title">${t.title}</div>
+        <div class="task-desc">${t.desc}</div>
+      </div>
+      <div class="task-time">${t.time}</div>
+    </div>
+  `).join('');
+}
+
+function showTaskOutput() {
+  document.getElementById('task-output').style.display = 'block';
+  document.getElementById('task-output').scrollIntoView({ behavior: 'smooth' });
+}
+
+function buildDSCRTable(rows) {
+  const el = document.getElementById('dscr-table');
+  el.innerHTML = rows.map(r => `
+    <div class="dscr-row">
+      <div class="dscr-label">${r.y} — NPAT ${r.npat} + Dep ${r.dep} + Int ${r.int}</div>
+      <div class="dscr-val" style="color:${r.ok ? 'var(--byb-green)' : 'var(--byb-red)'};">${r.dscr}</div>
+    </div>
+  `).join('');
+}
+
+function buildCAPortfolio(activeKey) {
+  const clients = [
+    { name: 'Mehta Textiles', meta: 'Textile · Surat · ₹18.4Cr', tl: 'red', flag: 'Cash crunch risk 34d' },
+    { name: 'Rajiv Pharma Dist.', meta: 'Pharma · Pune · ₹6.2Cr', tl: 'amber', flag: 'WC gap — hospital contract' },
+    { name: 'Priya Nair Design', meta: 'Architecture · Bangalore · ₹54.8L', tl: 'amber', flag: '2 invoices overdue' },
+    { name: 'Krishna Exports', meta: 'Textiles · Ahmedabad · ₹9.1Cr', tl: 'green', flag: 'GST due 9 days' },
+    { name: 'Metro Foods Pvt', meta: 'F&B · Mumbai · ₹3.2Cr', tl: 'green', flag: 'All clear' },
+    { name: 'Sundar IT Services', meta: 'IT · Chennai · ₹1.8Cr', tl: 'green', flag: 'All clear' },
+  ];
+  const el = document.getElementById('ca-portfolio');
+  el.innerHTML = clients.map(cl => `
+    <div class="portfolio-row">
+      <div class="traffic-light tl-${cl.tl}"></div>
+      <div style="flex:1;">
+        <div class="portfolio-name">${cl.name}</div>
+        <div class="portfolio-meta">${cl.meta}</div>
+      </div>
+      <div style="font-size:12px; color:${cl.tl === 'red' ? 'var(--byb-red)' : cl.tl === 'amber' ? 'var(--byb-amber)' : 'var(--byb-muted)'};">${cl.flag}</div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.switcher-btn').forEach(b => b.classList.remove('active'));
+  const tabs = ['dashboard', 'alerts', 'data', 'excel', 'tasks', 'ca'];
+  const idx = tabs.indexOf(tab);
+  document.querySelectorAll('.switcher-btn')[idx].classList.add('active');
+  currentTab = tab;
+}
+
+document.addEventListener('DOMContentLoaded', () => {});
+</script>
